@@ -15,8 +15,9 @@ Key points:
 - `frontend/`, `frontend/ai/`, `frontend/reporting/`, `tests/frontend/`,
   `tests/ai/` and `tests/reporting/` have no member owner and are protected.
   Who runs and reviews them is OPEN.
-- Never push to `main`, force-push, rewrite shared history, resolve conflicts
-  one-sidedly, weaken tests, bypass hooks, or commit secrets/PDFs/live evidence.
+- Direct commits and pushes to `main` are allowed. Never force-push, rewrite
+  shared history, resolve conflicts one-sidedly, weaken tests, bypass the
+  ownership check, or commit secrets/PDFs/live evidence.
 - Run `python3 tools/check_ownership.py` and
   `python3 -m unittest discover -s tests -p 'test_*.py' -v` before every commit.
 - Backend policy is deny-by-default. Manual mode works without AI. Failed,

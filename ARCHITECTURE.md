@@ -175,6 +175,9 @@ sides of renames. During a merge it allows clean incoming files, fails on
 discarded incoming changes, classifies manual resolutions, and fails on
 unresolved conflicts.
 
+The check enforces lane separation only. It does not block direct commits or
+pushes to `main`.
+
 An override is available only for changes the affected members agreed to:
 `HORX_OWNERSHIP_OVERRIDE="id,id:reason"`. It must name every affected member,
 prints a warning, and never permits sensitive paths. It is not stored in the
@@ -211,9 +214,10 @@ push. They do not sandbox AI tools or replace code review.
 Recommended repository settings, which must be configured on GitHub by the repo
 owner:
 
-- protect `main`: no direct pushes, no force-push, no deletion;
-- require pull requests and at least one review from an affected owner;
+- allow direct pushes, but protect `main` from force-push and deletion;
 - require the CI check and a passing ownership check;
+- require review for shared or protected paths, or enforce it with
+  `CODEOWNERS`;
 - add `CODEOWNERS` once GitHub usernames are known;
 - keep secrets out of CI and use least-privilege tokens;
 - review changes to `AGENTS.md`, `.github/`, `.githooks/`, `tools/` and

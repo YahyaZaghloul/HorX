@@ -206,8 +206,10 @@ security or coverage.
 
 ## 7. Working agreement
 
-- Focused branches and pull requests; no permanent per-member branches.
-- No push to `main`, force-push or destructive history rewrite.
+- Direct commits to `main` are allowed; keep each commit focused and in your
+  lane. Use a branch or pull request for large or cross-lane changes. No
+  permanent per-member branches.
+- No force-push or destructive history rewrite.
 - Resolve conflicts with the affected owner; never one-sidedly.
 - Coordinate shared files, schemas, migrations, dependency locks and profiles.
 - Unknown fields and actions fail closed.

@@ -64,6 +64,10 @@ python3 -m unittest discover -s tests -p 'test_*.py' -v
 The one-time guardrails adoption commit is the only bootstrap exception: the
 repo owner reviews it before the hook is armed.
 
+Direct commits and pushes to `main` are allowed. Every commit still has to stay
+in your lane: shared lanes need the other owner's agreement, and protected paths
+need the repo owner's reviewed task.
+
 ## Limit OpenCode edits to your lane
 
 This is **personal, uncommitted configuration**. Create `opencode.json` at the
@@ -222,6 +226,7 @@ assessment evidence.
 ## Limits
 
 The hook and checker are local guards. They can be bypassed with shell access or
-`--no-verify`. Configure GitHub branch protection, required reviews, required
-checks and CODEOWNERS for `main`; these settings are OPEN until the repo owner
-applies them.
+`--no-verify`. Direct commits and pushes to `main` are allowed. Protect `main`
+from force-push and deletion, require the CI check, and use CODEOWNERS for
+shared or protected paths; these settings are OPEN until the repo owner applies
+them.

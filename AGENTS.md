@@ -84,19 +84,20 @@ Wait for the owner. If the change was agreed, use the override described in
 
 Never:
 
-- push to `main`, force-push any shared branch, or rewrite shared history;
+- force-push any shared branch or rewrite shared history;
 - run destructive commands such as `git reset --hard`, `git clean -fd`,
   `git checkout -- .`, `git branch -D`, or `git filter-branch` on work you do
   not own;
 - resolve a conflict one-sidedly or discard incoming changes without the
   affected owner;
 - weaken, skip, or delete tests to make a change pass;
-- bypass hooks (`--no-verify`), disable the ownership check, or commit around
-  branch protection;
+- bypass hooks (`--no-verify`) or disable the ownership check;
 - commit secrets, credentials, live directory exports, private evidence,
   reports, or the planning PDFs.
 
-Use a focused branch and a pull request. Do not create permanent per-member
+Direct commits and pushes to `main` are allowed for speed. Keep each commit
+focused and in your lane, and run the ownership check. Use a branch or pull
+request for large or cross-lane changes. Do not create permanent per-member
 branches.
 
 ## 5. Before every commit
@@ -160,6 +161,7 @@ Use this vocabulary exactly:
 ## 8. Limits
 
 These rules and the pre-commit hook are local guards. They can be bypassed by a
-determined user with shell access. They do not replace GitHub branch protection,
-required reviews, CODEOWNERS, or organization policy. See
+determined user with shell access. Direct pushes to `main` are allowed by team
+choice; at minimum, protect `main` from force-push and deletion, require the CI
+check, and use CODEOWNERS for shared or protected paths. See
 [ARCHITECTURE.md](ARCHITECTURE.md#limits-of-these-guards).

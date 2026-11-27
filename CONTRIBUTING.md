@@ -1,9 +1,10 @@
 # Contributing
 
-Use reviewed focused task branches into `main`. Branch protection and
-collaborator settings are configured on GitHub; they are not created by this
-scaffold. Names are not GitHub account handles. See [AGENTS.md](AGENTS.md) for
-binding AI rules.
+Direct commits to `main` are allowed for ease. Keep each commit focused, stay in
+your lane, and run the ownership check. Use a branch or pull request for large or
+cross-lane changes. Collaborator settings are configured on GitHub; they are not
+created by this scaffold. Names are not GitHub account handles. See
+[AGENTS.md](AGENTS.md) for binding AI rules.
 
 ## 1. Confirm your member and hook
 
@@ -24,12 +25,13 @@ From the repo root with a clean working tree:
 git status
 git switch main
 git pull --ff-only origin main
-git switch -c feat/your-focused-task
 ```
 
-Implement one bounded task in your lane. Shared lanes require coordination with
-the other named owner first. If the task needs another member's lane, stop and
-send that owner the request template in [AGENTS.md](AGENTS.md#3-if-work-needs-another-lane).
+Implement one bounded task in your lane. For a large or cross-lane change, create
+a focused branch instead with `git switch -c feat/your-focused-task`. Shared
+lanes require coordination with the other named owner first. If the task needs
+another member's lane, stop and send that owner the request template in
+[AGENTS.md](AGENTS.md#3-if-work-needs-another-lane).
 
 Before every commit:
 
@@ -39,9 +41,10 @@ python3 -m unittest discover -s tests -p 'test_*.py' -v
 git diff --cached --stat
 ```
 
-Stage only intended files, commit, push your branch, and open a PR with actual
-test commands/results, contract impact and known limitations. Request another
-member's review. Merge only after approval and required checks.
+Stage only intended files and commit. You may push directly to `main`; for branch
+work, push the branch and open a PR with actual test commands/results, contract
+impact and known limitations. Request another member's review for shared or
+cross-lane changes. Merge only after the required checks pass.
 
 Do not force-push `main`, rewrite shared history, use `--no-verify`, or resolve a
 conflict one-sidedly. With committed work, use `git fetch origin` and
