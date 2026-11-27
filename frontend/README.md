@@ -1,21 +1,29 @@
-# Dashboard and analyst workflow
+# Terminal frontend
 
-**Joint owners: Youssef Ashraf and Ahmed Amr.**
+**Protected: no member owner.** Who runs and reviews this work is OPEN. Read
+[AGENTS.md](AGENTS.md) and the root [AGENTS.md](../AGENTS.md). Do not edit these
+files unless the repo owner gives an explicit reviewed task.
 
-Planned stack: React and TypeScript. No application or package manifest is scaffolded yet.
+Own the Python terminal client, runtime AI assistance and reporting presentation.
+Use Typer for one-shot commands, Rich for tables/progress, prompt_toolkit for the
+interactive console, and HTTPX for the shared authorized FastAPI client.
 
-Own project/target setup, credential-entry UI using the core API, scan profiles,
-progress/cancellation/errors, findings filters, evidence viewer, coverage,
-report presentation and before/after comparison.
+- `ai/`: typed scan-plan proposals, evidence-linked explanations and provider errors.
+- `reporting/`: authorized JSON/HTML/PDF presentation from the same result snapshot.
+- Future command/client/rendering modules are not implemented yet.
 
-Coordinate the internal frontend/backend work split together. Agree API schemas
-within the application team and evidence requirements with the Web team
-(Yahya + Ahmed) and the AD team (Yahya + NourEldin). Never keep secrets in browser local storage or
-render raw scanner HTML.
+Both terminal modes share handlers and client logic. No browser application,
+JavaScript build or browser E2E tool is required. HTML is an optional report format.
+The CLI does not bypass backend access/scope/approval policy or directly execute tools.
+Never persist secrets in history/arguments; sanitize untrusted terminal controls and
+Rich markup. Separate JSON stdout from diagnostics/progress on stderr.
 
-First deliverable: the first real Web and AD scan shown through the agreed API,
-including loading, empty, failed, skipped and inconclusive states. Mock data is
-allowed only in clearly labeled development fixtures, not as scan evidence.
+Workflow: propose -> validate -> approve -> execute. The terminal presents the
+proposal and approval UX; Youssef independently enforces validation/approval/
+execution in the backend. Manual commands remain available if AI is unavailable.
+Do not invent results.
 
-Frontend tests should live beside implemented components; cross-system workflow
-tests belong in `tests/integration/`. Suggested branch: `feat/scan-setup-ui`.
+Read [terminal design](../docs/terminal-interface.md), [AI policy](../docs/ai-automation.md)
+and [integration](../docs/integration.md). Tests: `tests/frontend/`, `tests/ai/`,
+`tests/reporting/` and shared `tests/integration/`. All are planning guides, not a
+runnable terminal client or validated scanner/AI implementation.

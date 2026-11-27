@@ -1,0 +1,89 @@
+{
+  "project": "HorX",
+  "edition": "terminal-ai",
+  "status": "planning-scaffold",
+  "interface": "terminal",
+  "schedule": {"weeks": 16, "confirmed_deadline": false},
+  "owners": {
+    "backend": ["Youssef Ashraf"],
+    "frontend": [],
+    "ai": [],
+    "reporting": [],
+    "web": ["Yahya Mohamed", "Ahmed Amr"],
+    "ad": ["Yahya Mohamed", "NourEldin"]
+  },
+  "protected_no_member_owner": [
+    "frontend",
+    "frontend/ai",
+    "frontend/reporting",
+    "tests/frontend",
+    "tests/ai",
+    "tests/reporting"
+  ],
+  "open_decisions": [
+    "Who runs and reviews frontend, frontend/ai, frontend/reporting, tests/frontend, tests/ai and tests/reporting",
+    "How the backend identifies an AI plan",
+    "Where redaction, consent and the provider key live",
+    "Shared contract location and packaging",
+    "AI provider and model",
+    "Concrete request/result/proposal/snapshot schemas",
+    "Check catalogue and lab inventory",
+    "Confirmed deadline (16 weeks is an assumption)",
+    "GitHub usernames, CODEOWNERS and branch protection"
+  ],
+  "paths": {
+    "backend": "backend/core/",
+    "frontend": "frontend/",
+    "ai": "frontend/ai/",
+    "reporting": "frontend/reporting/",
+    "web": "scanners/web/",
+    "ad": "scanners/ad/"
+  },
+  "stack": {
+    "backend": ["Python", "FastAPI", "Pydantic", "Uvicorn"],
+    "data": ["PostgreSQL", "SQLAlchemy", "Alembic"],
+    "jobs": ["Celery", "Redis"],
+    "frontend": ["Python", "Typer", "Rich", "prompt_toolkit", "HTTPX"],
+    "ai": ["Provider-neutral adapter", "Pydantic plan schemas", "Backend policy gate", "User approval"],
+    "reporting": ["JSON", "Jinja2 HTML", "ReportLab PDF"],
+    "web": ["ZAP Automation Framework", "Curated Nuclei templates", "Python adapters/parsers"],
+    "ad": ["Python", "ldap3", "Read-only rules", "Isolated Windows domain lab"],
+    "quality": ["unittest scaffold checks", "pytest implementation tests", "Ruff", "CLI subprocess/PTY tests", "GitHub Actions"],
+    "delivery": ["uv", "Docker Engine", "Docker Compose", "Pinned dependencies/tools/templates"]
+  },
+  "ai": {
+    "owner": null,
+    "reviewer": "OPEN",
+    "workflow": ["propose", "validate", "approve", "execute"],
+    "policy_owner": "Youssef Ashraf",
+    "execution_owner": "backend",
+    "provider_and_model": "not selected",
+    "arbitrary_shell": false,
+    "invent_findings": false,
+    "evidence_upload_requires_consent": true,
+    "manual_fallback": true,
+    "proposal_fields": ["project_id", "target_ids", "profile_id", "check_ids", "limits", "credential_refs", "rationale"],
+    "approval_binding": ["actor", "project_id", "plan_version", "scope", "check_ids", "limits", "expiry"]
+  },
+  "web_split": {
+    "Yahya Mohamed": ["ZAP adapter/parser", "Bounded discovery", "Authentication verification", "Selected reflected XSS", "Selected SQL injection", "Selected path traversal"],
+    "Ahmed Amr": ["Nuclei adapter/parser", "Headers/cookies", "Sensitive-file exposure", "Directory listing", "Verbose errors", "CORS", "TLS/certificates later"]
+  },
+  "ad_scope": ["Account-control flags", "Delegation configuration", "Password-policy baselines", "Privileged membership review", "Inactive privileged account review", "Selected SMB/LDAP posture", "Collection/permission gaps"],
+  "ad_internal_split": "joint ownership; task assignments agreed by Yahya Mohamed and NourEldin",
+  "contracts": {
+    "scan_status": ["queued", "running", "cancelling", "completed", "partial", "failed", "cancelled"],
+    "check_outcome": ["finding", "no_finding", "skipped", "failed", "inconclusive", "cancelled"],
+    "validation": ["observed_configuration", "scanner_reported", "independently_validated"],
+    "confidence": ["low", "medium", "high"],
+    "lifecycle": ["new", "persistent", "resolved", "accepted_risk", "not_retested"]
+  },
+  "exclusions": ["Unrestricted exploit execution", "Password spraying", "Credential dumping", "Persistence", "Lateral movement", "Automatic remediation", "Autonomous target expansion"],
+  "notes": [
+    "This JSON is canonical planning metadata, not an implemented runtime API schema.",
+    "All stack components and supported-check catalogues require compatibility/license review and real tests.",
+    "AI drafts plans and narratives; backend validates authorized execution; scanner evidence is the finding source of truth.",
+    "The terminal, AI and reporting modules are protected with no member owner; who runs and reviews them is OPEN.",
+    "Reporting presentation consumes backend-authorized snapshots; backend authorization, snapshots and artifact access remain Youssef's responsibility."
+  ]
+}

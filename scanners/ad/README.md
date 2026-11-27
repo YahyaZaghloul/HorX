@@ -1,26 +1,22 @@
-# Active Directory scanning engine
+# Active Directory scanner
 
-**Owners: Yahya Mohamed and NourEldin.**
+**Owners: Yahya Mohamed and NourEldin.** Read [AGENTS.md](AGENTS.md).
 
-Agree the internal AD task split together and review each other's changes.
-Both owners contribute tests and documentation; no exclusive per-check split is
-assigned by this guide.
+Jointly own read-only authenticated directory collection, contextual account/policy/
+delegation/privilege rules, selected bounded SMB/LDAP posture, evidence and coverage.
+Agree small internal task assignments together; no exclusive per-check split is
+confirmed. Maintain one engine and review each other's shared changes.
 
-Build authenticated read-only directory collection, account/policy/delegation and
-membership rules, selected SMB/LDAP posture checks, evidence extraction and
-permission-gap reporting. No live collection is implemented in this scaffold.
+Use an isolated snapshot-capable Windows lab, synthetic accounts and permission-
+limited identities. Keep provenance, stable object IDs, missing attributes, policy
+applicability and timestamp limitations visible. A flag does not prove compromise,
+an empty password or recovered plaintext. Collection/protocol failures are not clean.
 
-Planned checks include preauthentication disabled, unconstrained delegation,
-password-related flags, policy deviations, privileged membership review and
-inactive privileged accounts. Distinguish review items from proven weaknesses.
-An SPN does not prove a crackable password; a flag does not prove an empty password.
+Youssef provides backend scope/credential/job/evidence services. The terminal/AI/
+reporting consumer is protected with no member owner; it cannot change AD conclusions.
+The AI cannot authorize new hosts or invent a successful validation. Planned checks
+require real vulnerable, clean and failure fixtures before being advertised as supported.
 
-First deliverable: one real read-only AD check using the shared result contract,
-with vulnerable/clean lab cases and missing-permission behavior. Use `tests/ad/`
-and synthetic `tests/fixtures/ad/`. Keep real directory exports out of Git.
-
-Your responsibility is the AD engine, its tests and documentation—not the
-application frontend or shared backend. Youssef Ashraf and Ahmed Amr jointly
-provide those services; coordinate domain scope, credentials and evidence with both.
-Optional third-party tools require platform and licensing review before integration.
-Suggested branches: `feat/ad-directory-collector`, `feat/ad-account-policy-checks`.
+Tests: `tests/ad/`; sanitized fixtures: `tests/fixtures/ad/`.
+Read [coverage](../../docs/coverage.md), [architecture](../../ARCHITECTURE.md) and
+[ownership](../../docs/ownership.json).

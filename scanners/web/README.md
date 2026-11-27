@@ -1,53 +1,24 @@
-# Web scanning engine
+# Web scanner
 
-**Owners: Yahya Mohamed and Ahmed Amr.**
+**Owners: Yahya Mohamed and Ahmed Amr.** Read [AGENTS.md](AGENTS.md).
 
-This is the top-level `scanners/web/` component, separate from the application
-frontend and backend. No scanner is implemented by this scaffold.
-
-## Work split
-
-| Owner | Primary Web work |
+| Owner | Work |
 | --- | --- |
-| Yahya Mohamed | ZAP adapter/parser, bounded discovery, authentication verification, selected reflected-XSS, SQL-injection and path-traversal checks |
-| Ahmed Amr | Configuration/exposure checks, headers/cookies, CORS, sensitive files, directory listing, verbose errors and curated Nuclei adapter/parser; selected TLS checks later |
-| Both | Shared Web entry point, scan profiles, finding identity, overlap handling and integration tests |
+| Yahya Mohamed | ZAP adapter/parser, bounded discovery, login/session verification, selected reflected-XSS, SQL-injection and traversal checks |
+| Ahmed Amr | Baseline configuration/exposure/CORS, curated Nuclei adapter/parser, selected TLS checks later |
+| Both | One entry point, profiles, stable finding identity, source-preserving overlaps and integration tests |
 
-Ahmed also jointly owns the application frontend/backend with Youssef Ashraf.
-Keep scanner code separate from application services even when one member works
-on both. Begin Ahmed's Web scope with baseline checks and a small template subset.
+Ahmed owns **only** this Web baseline/Nuclei work. He does not own the terminal,
+AI, reporting, backend or AD. Yahya owns the ZAP/active/authentication track and
+shares AD with NourEldin. Youssef supplies shared backend services. Start with a
+narrow check set and one real end-to-end result before expanding breadth.
 
-## Proposed module layout
+Planned paths: `adapters/zap.py`, `adapters/nuclei.py`, corresponding `parsers/`,
+`checks/configuration/`, `checks/active/`, `authentication.py`, shared entry point,
+`profiles.py` and finding identity. These are proposed files, not implemented
+modules. Keep tests in `tests/web/` and sanitized fixtures in `tests/fixtures/web/`.
 
-The files below are planned, not implemented:
-
-```text
-scanners/web/
-├── adapters/
-│   ├── zap.py              # Yahya
-│   └── nuclei.py           # Ahmed
-├── parsers/
-│   ├── zap.py              # Yahya
-│   └── nuclei.py           # Ahmed
-├── checks/configuration/   # Ahmed, where custom checks are needed
-├── authentication.py       # Yahya
-├── adapter.py              # Shared entry point
-├── profiles.py             # Joint review
-└── README.md
-```
-
-## First deliverable and boundaries
-
-Execute one bounded real check through the shared application contract, with
-vulnerable, clean and failure cases. Add [Web tests](../../tests/web/README.md)
-and explicitly labeled [synthetic fixtures](../../tests/fixtures/web/README.md).
-
-The application backend supplies scope/credential/evidence services, persistence,
-queueing and lifecycle. Scanners return normalized observations and explicit
-coverage; they do not implement separate APIs, databases or dashboards.
-Keep active checks opt-in. Never claim authenticated coverage after session loss,
-or report a failed/skipped check as clean. Preserve source observations when
-overlapping findings are grouped. Planned checks are not supported capabilities.
-
-Agree [shared contracts](../../docs/integration.md) before implementation.
-Suggested branches: `feat/zap-adapter`, `feat/web-baseline-nuclei`.
+Active checks require explicit opt-in and approved scope. Session loss is a coverage
+gap. HTTP 200, a banner or reflected text alone is not proof of exploitation.
+Retain evidence and source versions. See [coverage](../../docs/coverage.md) and
+[ownership](../../docs/ownership.json).

@@ -1,22 +1,23 @@
-# Core backend and scan orchestration
+# Core backend
 
-**Joint owners: Youssef Ashraf and Ahmed Amr.**
+**Owner: Youssef Ashraf (`youssef`).** See [AGENTS.md](../AGENTS.md).
 
-Own project/target/scan APIs, persistence and migrations, authentication and project
-permissions, credential references and encryption, scope policy, job dispatch,
-timeouts, cancellation, finding ingestion, coverage, and retest lifecycle.
+Own APIs, PostgreSQL persistence/migrations, access control, scope, credential
+resolution, evidence services, job scheduling/progress/cancellation, ingestion,
+coverage and retest lifecycle. Implement the independent allowlist/schema/policy
+checks for AI proposals and bind approval to the exact actor/project/scope/checks,
+limits, plan version and expiry. Never trust frontend/model claims of approval.
 
-Together own the application backend and coordinate API/frontend integration.
-Web (Yahya + Ahmed) and AD (Yahya + NourEldin) supply top-level scanner adapters.
-Keep adapter logic separate from the application services owned by Youssef + Ahmed.
+Workers execute authorized scanner adapters outside HTTP request handlers. Keep
+resource budgets, network boundaries, idempotency, timeouts and cleanup explicit.
+No raw secrets in broker payloads. Late/replayed or cancelled jobs cannot silently
+restart. Lost authentication/permissions and skipped/failed checks are not clean.
 
-Maintain shared schemas after team agreement. Workers execute tools outside API
-request handlers. Enforce scope centrally and at worker network boundaries.
+First slice: one real Web and one real read-only AD result via the same API and the
+manual terminal. Include an unauthorized proposal and an altered-approved-plan
+test. The terminal consumer is protected with no member owner; coordinate its
+interface through the shared contracts.
 
-First deliverable: a reviewed adapter/result contract and a scan lifecycle that
-can accept one real Web check and one real AD check through the same pipeline.
-Test failures, cancellation, cross-project denial, secret redaction, and retests
-that fail or lose access. Never treat failure as a clean result.
-
-Suggested task branches: `feat/project-target-api`, `feat/scan-orchestration`.
-Tests belong in `tests/core/` and cross-component tests in `tests/integration/`.
+Tests: `tests/core/`, `tests/integration/`; cooperate with the protected AI
+boundary tests. Concrete schemas and application behavior remain unimplemented.
+See [architecture](../../ARCHITECTURE.md) and [integration](../../docs/integration.md).

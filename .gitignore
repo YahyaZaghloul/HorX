@@ -46,3 +46,8 @@ coverage/
 Thumbs.db
 .claude/settings.local.json
 .claude/worktrees/
+
+# Personal AI tool configuration (see README: limit edits to your lane)
+opencode.json
+.opencode/opencode.json
+CLAUDE.local.md

@@ -1,71 +1,227 @@
 # HorX
 
-Web application and Active Directory vulnerability-assessment project.
+Terminal-first, AI-assisted Web and Active Directory vulnerability assessment for
+**authorized** targets.
 
-**Status: repository scaffold only.** No scanner, API, frontend application,
-database, workers, or vulnerability detection has been implemented yet.
+**Status: planning scaffold only.** The repository contains architecture,
+ownership and integration guides plus regression checks. No runnable CLI, AI
+agent, backend, scanner engine or detection capability is implemented yet.
 
-## Repository layout
+## Architecture and ownership
 
 ```text
 HorX/
-├── scanners/             # Independent scanner engines
-│   ├── web/              # Yahya Mohamed + Ahmed Amr
-│   └── ad/               # Yahya Mohamed + NourEldin
-├── frontend/             # Youssef Ashraf + Ahmed Amr
-├── backend/              # Youssef Ashraf + Ahmed Amr
-│   ├── core/             # APIs, data, jobs and shared services
-│   └── reporting/        # Authorized report generation
-├── tests/                # Each member tests their own module
-├── docs/                 # Architecture and integration agreements
-├── .github/workflows/    # Repository structure checks
-├── .gitignore
-└── README.md
+├── scanners/
+│   ├── web/            # Yahya Mohamed + Ahmed Amr
+│   └── ad/             # Yahya Mohamed + NourEldin
+├── frontend/           # protected: no member owner (OPEN reviewer)
+│   ├── ai/             # protected: no member owner (OPEN reviewer)
+│   └── reporting/      # protected: no member owner (OPEN reviewer)
+├── backend/            # Youssef Ashraf
+│   └── core/           # API, policy/approval, data, credentials, jobs
+├── tests/              # Lane tests, shared integration, protected guards
+├── docs/               # Integration, stack, AI, terminal, coverage
+├── tools/              # Protected: ownership checker
+└── .githooks/          # Protected: pre-commit ownership guard
 ```
 
-Folders contain responsibility guides so Git tracks them without empty placeholders.
+**Youssef owns the backend. Ahmed owns only the Web baseline/Nuclei track.
+Yahya owns ZAP/active Web and shares AD with NourEldin.** The terminal CLI/UX,
+AI and reporting modules have **no member owner**; they are protected, and who
+runs and reviews them is OPEN. The CLI/UX is intended to be automated with AI.
 
-## Ownership boundaries
+The canonical rules are in [AGENTS.md](AGENTS.md),
+[ARCHITECTURE.md](ARCHITECTURE.md), [PLAN.md](PLAN.md) and
+[docs/ownership.json](docs/ownership.json). Unlisted paths are protected.
 
-- **Youssef Ashraf and Ahmed Amr jointly own the application frontend and backend:**
-  APIs, database, authentication/authorization, credentials, orchestration, reporting
-  and dashboard integration. They coordinate the internal division of this work.
-- **Yahya Mohamed and Ahmed Amr share the Web scanner:** Yahya leads ZAP,
-  authenticated discovery and selected active checks; Ahmed leads configuration/
-  exposure checks and curated Nuclei integration. Both own their tests/fixtures.
-- **Yahya Mohamed and NourEldin share the AD scanner:** collection, rules, protocol
-  checks and AD tests/fixtures. They coordinate the internal AD task split.
+## First-time setup
 
-The three top-level components are `scanners/`, `frontend/` and `backend/`.
-Scanner engines are no longer nested inside the application backend. They consume
-versioned execution/result contracts and services supplied by Youssef and Ahmed.
-Folder separation does not require three separate network services.
+Confirm your member once. This is local Git config; it is never committed.
+
+```bash
+git config --local horx.member youssef   # or ahmed, yahya, noureldin
+git config --local --get horx.member
+```
+
+Install the ownership hook:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+Linux and Windows Git Bash use the same command. The hook runs
+`python3 tools/check_ownership.py`; on Windows it falls back to `py -3` or
+`python`. It reads the rules from `HEAD:docs/ownership.json`, so a staged edit
+cannot grant itself access.
+
+Run both checks before every commit:
+
+```bash
+python3 tools/check_ownership.py
+python3 -m unittest discover -s tests -p 'test_*.py' -v
+```
+
+The one-time guardrails adoption commit is the only bootstrap exception: the
+repo owner reviews it before the hook is armed.
+
+## Limit OpenCode edits to your lane
+
+This is **personal, uncommitted configuration**. Create `opencode.json` at the
+repository root, then keep it out of Git with your local exclude file:
+
+```bash
+printf '%s\n' opencode.json .opencode/opencode.json >> .git/info/exclude
+```
+
+The repository also ignores those paths. Do not commit your personal
+permissions. OpenCode V2 uses the `permissions` array (not the V1
+`permission` field); the last matching rule wins.
+
+<details>
+<summary>Youssef — backend lane</summary>
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permissions": [
+    { "action": "edit", "resource": "*", "effect": "deny" },
+    { "action": "edit", "resource": "backend/*", "effect": "allow" },
+    { "action": "edit", "resource": "tests/core/*", "effect": "allow" },
+    { "action": "edit", "resource": "tests/integration/*", "effect": "allow" }
+  ]
+}
+```
+</details>
+
+<details>
+<summary>Yahya — ZAP/active Web and shared AD</summary>
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permissions": [
+    { "action": "edit", "resource": "*", "effect": "deny" },
+    { "action": "edit", "resource": "scanners/web/*", "effect": "allow" },
+    { "action": "edit", "resource": "scanners/ad/*", "effect": "allow" },
+    { "action": "edit", "resource": "tests/web/*", "effect": "allow" },
+    { "action": "edit", "resource": "tests/ad/*", "effect": "allow" },
+    { "action": "edit", "resource": "tests/fixtures/web/*", "effect": "allow" },
+    { "action": "edit", "resource": "tests/fixtures/ad/*", "effect": "allow" },
+    { "action": "edit", "resource": "tests/integration/*", "effect": "allow" },
+    { "action": "edit", "resource": "docs/coverage.md", "effect": "allow" },
+    { "action": "edit", "resource": "scanners/web/adapters/nuclei.py", "effect": "deny" },
+    { "action": "edit", "resource": "scanners/web/parsers/nuclei.py", "effect": "deny" },
+    { "action": "edit", "resource": "scanners/web/checks/configuration/*", "effect": "deny" }
+  ]
+}
+```
+</details>
+
+<details>
+<summary>Ahmed — Web baseline only</summary>
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permissions": [
+    { "action": "edit", "resource": "*", "effect": "deny" },
+    { "action": "edit", "resource": "scanners/web/*", "effect": "allow" },
+    { "action": "edit", "resource": "tests/web/*", "effect": "allow" },
+    { "action": "edit", "resource": "tests/fixtures/web/*", "effect": "allow" },
+    { "action": "edit", "resource": "tests/integration/*", "effect": "allow" },
+    { "action": "edit", "resource": "scanners/web/adapters/zap.py", "effect": "deny" },
+    { "action": "edit", "resource": "scanners/web/parsers/zap.py", "effect": "deny" },
+    { "action": "edit", "resource": "scanners/web/authentication.py", "effect": "deny" },
+    { "action": "edit", "resource": "scanners/web/checks/active/*", "effect": "deny" }
+  ]
+}
+```
+</details>
+
+<details>
+<summary>NourEldin — shared AD</summary>
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permissions": [
+    { "action": "edit", "resource": "*", "effect": "deny" },
+    { "action": "edit", "resource": "scanners/ad/*", "effect": "allow" },
+    { "action": "edit", "resource": "tests/ad/*", "effect": "allow" },
+    { "action": "edit", "resource": "tests/fixtures/ad/*", "effect": "allow" },
+    { "action": "edit", "resource": "tests/integration/*", "effect": "allow" },
+    { "action": "edit", "resource": "docs/coverage.md", "effect": "allow" }
+  ]
+}
+```
+</details>
+
+`edit` covers edit, write and patch; it does not restrict reads. Shell commands
+can still write files, so the pre-commit hook and GitHub protection remain the
+real backstop. Do not add broad shell allow rules.
+
+## Tool instruction files
+
+| Tool | File | Notes |
+| --- | --- | --- |
+| OpenCode | [AGENTS.md](AGENTS.md) | Root rules; lane `AGENTS.md` files load on demand. Checked against OpenCode v2.4.2 V2 docs. |
+| Claude Code | [CLAUDE.md](CLAUDE.md) | Imports `@AGENTS.md`. Instructions are context, not enforcement. |
+| Gemini CLI | [GEMINI.md](GEMINI.md) | Imports `@AGENTS.md`. Official docs still document `GEMINI.md`; some tiers now use Antigravity CLI. |
+| GitHub Copilot | [.github/copilot-instructions.md](.github/copilot-instructions.md) | Repository-wide instructions; Copilot also reads the nearest `AGENTS.md`. Copilot code review reads instructions from the PR head branch. |
+
+Official references: [OpenCode instructions](https://opencode.ai/docs/instructions/),
+[OpenCode permissions](https://opencode.ai/docs/permissions/),
+[Claude Code memory](https://code.claude.com/docs/en/memory),
+[Gemini CLI context](https://geminicli.com/docs/cli/gemini-md/) and
+[GitHub Copilot repository instructions](https://docs.github.com/en/copilot/how-tos/configure-custom-instructions/add-repository-instructions).
+
+## User workflow
+
+Terminal request -> AI proposes a structured plan -> backend validates scope and
+policy -> user approves the exact plan -> backend executes reviewed scanner
+actions -> real evidence/coverage -> terminal results and reports. Manual commands
+remain available when the AI provider is unavailable. No arbitrary AI shell
+execution, invented findings, automatic target expansion or automatic remediation.
+
+## Proposed stack
+
+- Terminal: Python, Typer, Rich, prompt_toolkit and HTTPX.
+- AI: provider-neutral adapter, typed plan schemas and human approval. No runtime
+  provider/model is selected; model output is not authorization.
+- Backend: Python/FastAPI/Pydantic, PostgreSQL/SQLAlchemy/Alembic, Celery/Redis.
+- Scanners: ZAP and curated Nuclei; read-only AD collection/rules using ldap3.
+- Reporting: JSON, Jinja2 HTML and ReportLab PDF from authorized snapshots.
+
+Versions, licensing and compatibility must be reviewed and locked.
 
 ## Start here
 
-- [Architecture and module boundaries](docs/architecture.md)
-- [Shared integration contracts](docs/integration.md)
-- [Team ownership and first milestones](docs/team-plan.md)
-- [Contribution and branch workflow](CONTRIBUTING.md)
-- [Test organization](tests/README.md)
+- [Binding AI rules](AGENTS.md)
+- [Architecture](ARCHITECTURE.md)
+- [Plan and roadmap](PLAN.md)
+- [Canonical project metadata](docs/project-spec.json)
+- [Terminal interface](docs/terminal-interface.md)
+- [AI automation and approval](docs/ai-automation.md)
+- [Integration contracts](docs/integration.md)
+- [Planned coverage](docs/coverage.md)
+- [Stack](docs/stack.md)
+- [Ownership map](docs/ownership.json)
+- [Contribution workflow](CONTRIBUTING.md)
 
 ## Verify the scaffold
-
-From the repository root, with Python 3 installed:
 
 ```bash
 python3 -m unittest discover -s tests -p 'test_*.py' -v
 ```
 
-This checks the scaffold, not scanner behavior. Application installation and
-startup commands will be added with the first runnable vertical slice.
+These tests check guides, paths, ownership and planning policy, not actual
+scanner, AI safety or application behavior. Use HorX only against explicitly
+authorized assets; never commit credentials, live domain exports or private
+assessment evidence.
 
-## Intended direction
+## Limits
 
-Proposed stack: Python/FastAPI, React/TypeScript, PostgreSQL, Redis/Celery.
-Web integrations: ZAP and curated Nuclei templates. AD: authenticated read-only
-collection and selected bounded protocol checks. These are plans, not installed
-or supported capabilities. Select and lock dependency versions in implementation PRs.
-
-Use HorX only against explicitly authorized targets. Never commit credentials,
-real assessment evidence, domain exports, or sensitive reports.
+The hook and checker are local guards. They can be bypassed with shell access or
+`--no-verify`. Configure GitHub branch protection, required reviews, required
+checks and CODEOWNERS for `main`; these settings are OPEN until the repo owner
+applies them.

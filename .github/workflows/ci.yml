@@ -19,5 +19,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - name: Check structure and documentation
+      - name: Validate ownership rules
+        run: python3 tools/check_ownership.py --validate-rules
+      - name: Check structure, documentation and ownership logic
         run: python3 -m unittest discover -s tests -p 'test_*.py' -v

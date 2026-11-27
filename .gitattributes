@@ -1,0 +1,16 @@
+# Keep hooks and scripts runnable from Git Bash on Windows.
+.githooks/* text eol=lf
+*.sh text eol=lf
+
+# Text sources are LF everywhere.
+*.py text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+
+# Binary artifacts must never be line-ending translated.
+*.pdf binary
+*.png binary
+*.jpg binary
+*.zip binary

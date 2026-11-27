@@ -1,6 +1,10 @@
 # Reporting tests
 
-Joint owners: Youssef Ashraf and Ahmed Amr. No application tests exist here yet.
+**Protected: no member owner.** Who runs and reviews this work is OPEN.
 
-Add positive, negative and failure cases with the implemented module.
-See [test guidance](../README.md).
+No application test suite exists here yet. Add snapshot/count/evidence consistency,
+HTML/PDF escaping and pagination, long tables, limitations, failed coverage and
+retest truth with an explicitly assigned reviewed task. Failed retests must never
+resolve findings.
+
+See [test guidance](../README.md) and [reporting rules](../../frontend/reporting/README.md).

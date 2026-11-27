@@ -1,11 +1,24 @@
-# Contributing to HorX
+# Contributing
 
-Use one shared `main` branch and short-lived task branches. Review each other's work.
-Branch protection and collaborator permissions are not configured by this scaffold.
+Use reviewed focused task branches into `main`. Branch protection and
+collaborator settings are configured on GitHub; they are not created by this
+scaffold. Names are not GitHub account handles. See [AGENTS.md](AGENTS.md) for
+binding AI rules.
 
-## Start a task
+## 1. Confirm your member and hook
 
-Run from your own local HorX repository with a clean working tree:
+```bash
+git config --local horx.member youssef   # or ahmed, yahya, noureldin
+git config core.hooksPath .githooks
+git config --local --get horx.member
+```
+
+The hook works in Linux and Windows Git Bash. It reads rules from
+`HEAD:docs/ownership.json`; a staged edit cannot grant itself access.
+
+## 2. Start and submit a task
+
+From the repo root with a clean working tree:
 
 ```bash
 git status
@@ -14,46 +27,67 @@ git pull --ff-only origin main
 git switch -c feat/your-focused-task
 ```
 
-Implement and run relevant tests, then review and stage only intended files:
+Implement one bounded task in your lane. Shared lanes require coordination with
+the other named owner first. If the task needs another member's lane, stop and
+send that owner the request template in [AGENTS.md](AGENTS.md#3-if-work-needs-another-lane).
+
+Before every commit:
 
 ```bash
-git diff
-# Replace the example with the files changed for your task.
-git add path/to/changed-file
-git diff --staged
-git commit -m "feat(module): describe the change"
-git push -u origin HEAD
+python3 tools/check_ownership.py
+python3 -m unittest discover -s tests -p 'test_*.py' -v
+git diff --cached --stat
 ```
 
-Open a pull request against `main`. Record actual test commands/results and anything
-not tested. Request another member's review. After approval and required checks,
-squash merge and delete the task branch. Do not force-push `main`.
+Stage only intended files, commit, push your branch, and open a PR with actual
+test commands/results, contract impact and known limitations. Request another
+member's review. Merge only after approval and required checks.
 
-## Integrate current main
+Do not force-push `main`, rewrite shared history, use `--no-verify`, or resolve a
+conflict one-sidedly. With committed work, use `git fetch origin` and
+`git merge origin/main`; resolve conflicts with the affected owner.
 
-With all work committed and a clean working tree, from your task branch:
+## 3. Ownership and protected paths
+
+- Backend/policy/runtime: Youssef Ashraf (`youssef`).
+- Web: Yahya Mohamed (`yahya`) + Ahmed Amr (`ahmed`). Ahmed owns only the Web
+  baseline/Nuclei files; Yahya owns ZAP/active/authentication.
+- AD: Yahya Mohamed + NourEldin (`noureldin`), shared with no fixed per-check
+  split.
+- Integration tests: all four.
+- `frontend/`, `frontend/ai/`, `frontend/reporting/`, `tests/frontend/`,
+  `tests/ai/`, `tests/reporting/`: **protected, no member owner**. Who runs and
+  reviews is OPEN. Do not assign it.
+- Root files, every `AGENTS.md`, `docs/` except `docs/coverage.md`, `.github/`,
+  `.githooks/`, `tools/`, repository tests and dependency files are protected.
+- Unlisted paths are protected. See [docs/ownership.json](docs/ownership.json).
+
+## 4. Overrides
+
+An override is only for changes the affected members agreed to:
 
 ```bash
-git fetch origin
-git merge origin/main
+HORX_OWNERSHIP_OVERRIDE="youssef,yahya:agreed contract change" git commit
 ```
 
-Resolve conflicts with the other author, stage the resolved files, complete the merge,
-rerun tests and push. Use `git merge --abort` to abandon an in-progress merge.
+It must name every affected member, prints a warning, and never permits
+sensitive paths. Do not put it in shell profiles or CI. The one-time guardrails
+adoption commit is reviewed by the repo owner before the hook is armed.
 
-## Before sharing
+## 5. Safety rules
 
-- Youssef Ashraf and Ahmed Amr jointly own application frontend/backend changes.
-- Yahya and Ahmed share Web scanner changes; Yahya and NourEldin share AD scanner changes.
-- Use top-level `scanners/`, `frontend/` and `backend/`; do not nest scanners
-  inside the application backend.
-- Coordinate shared schemas, migrations, dependencies and configuration changes
-  with the application pair; scanner semantics need the relevant scanner owner.
-- No credentials, real directory exports, private evidence or sensitive reports in Git.
-- `.gitignore` is a convenience, not a secret detector. Inspect the staged diff.
-- Rotate accidentally exposed credentials; deleting a file does not erase history.
-- Label synthetic fixtures. Never invent scanner results or claim unrun tests passed.
-- Coverage and failed/skipped/inconclusive states must survive parsing and rendering.
+- Coordinate schemas, migrations, locks, queue/runtime configuration and shared
+  files with every consumer.
+- Scanners never write database rows. Reports never query the database directly.
+- Never let the model or a CLI flag claim approval. Backend policy is
+  deny-by-default.
+- Failed, skipped or inconclusive is not clean. Only a successful comparable
+  retest resolves a finding.
+- AD is read-only: no credential dumping, password spraying or directory changes.
+- No secrets, live exports, private evidence, reports or planning PDFs in Git.
+  Label synthetic fixtures clearly.
+- Review model-generated code and conclusions; never claim unrun tests or scans
+  succeeded.
 
 Current scaffold check:
 
@@ -61,5 +95,4 @@ Current scaffold check:
 python3 -m unittest discover -s tests -p 'test_*.py' -v
 ```
 
-Add real module and integration tests as functionality arrives. A passing scaffold
-check does not validate scanner security or detection accuracy.
+These tests do not establish real detection accuracy or operational AI security.

@@ -1,0 +1,23 @@
+#!/bin/sh
+# HorX ownership guard.
+# Install with: git config core.hooksPath .githooks
+# Works in Linux and Windows Git Bash. Keep this file POSIX sh and LF-only.
+set -eu
+
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+
+if command -v python3 >/dev/null 2>&1; then
+    exec python3 tools/check_ownership.py
+fi
+
+if command -v py >/dev/null 2>&1; then
+    exec py -3 tools/check_ownership.py
+fi
+
+if command -v python >/dev/null 2>&1; then
+    exec python tools/check_ownership.py
+fi
+
+echo "HorX: Python 3 is required for the ownership check." >&2
+exit 1

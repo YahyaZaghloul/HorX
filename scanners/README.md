@@ -1,17 +1,18 @@
 # Scanner engines
 
-Web and AD adapters share the core's input/output contracts. They collect and
-interpret evidence; the core owns persistence, credentials, scheduling and lifecycle.
+Web: **Yahya Mohamed + Ahmed Amr**. AD: **Yahya Mohamed + NourEldin**.
+See the lane rules in [web/AGENTS.md](web/AGENTS.md) and
+[ad/AGENTS.md](ad/AGENTS.md), the root [AGENTS.md](../AGENTS.md) and
+[ownership](../docs/ownership.json).
 
-Youssef Ashraf and Ahmed Amr jointly own that application backend and the frontend.
-The Web and AD engines are top-level peers of frontend/ and backend/.
-Web owners are Yahya Mohamed (ZAP/active checks) and Ahmed Amr (baseline/Nuclei);
-Yahya Mohamed and NourEldin share AD. Ahmed also shares application ownership
-with Youssef, but those
-services stay in backend/ and frontend/, not inside scanner modules.
+Both engines return typed observations, evidence references and per-check coverage.
+Youssef's backend owns scope, credentials, policy/approval, jobs, data and lifecycle.
+The terminal/AI/reporting modules are protected with no member owner; the model is
+not an independent execution principal or vulnerability evidence source.
 
-Declare check identifiers, tool/rule versions, prerequisites, impact, timeouts,
-and cancellation behavior. Return observations, evidence references and explicit
-per-check outcomes. Read [integration requirements](../docs/integration.md).
-
-Only scan allowlisted, authorized assets. No unrestricted command/template upload.
+Declare registered check/profile IDs, tool/template versions, prerequisites,
+impact, limits, cancellation and error semantics. Only use explicitly allowlisted
+assets and approved actions. No arbitrary command/template upload or target expansion.
+See [architecture](../ARCHITECTURE.md), [integration](../docs/integration.md) and
+[coverage](../docs/coverage.md). No scan engine has been implemented or validated
+by these guides.
